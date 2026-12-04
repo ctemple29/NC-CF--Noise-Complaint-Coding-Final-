@@ -90,7 +90,8 @@ export function make({ THREE, anchor, hue }) {
     transparent: true,
     opacity: 0,
     blending: THREE.AdditiveBlending,
-    depthWrite: false
+    depthWrite: false,
+    side: THREE.DoubleSide
   });
   const glow = new THREE.Mesh(new THREE.CircleGeometry(1, 48), glowMaterial);
   glow.position.set(0, 2.3, -0.12);
@@ -104,9 +105,13 @@ export function make({ THREE, anchor, hue }) {
     depthWrite: false,
     side: THREE.DoubleSide
   });
-  const blueFlash = new THREE.Mesh(new THREE.RingGeometry(0.78, 1, 48), blueFlashMaterial);
+  const blueFlashGeometry = new THREE.RingGeometry(0.78, 1, 48);
+  const blueFlash = new THREE.Mesh(blueFlashGeometry, blueFlashMaterial);
   blueFlash.position.set(0, 2.3, 0.45);
   anchor.add(blueFlash);
+  const blueFlashBack = new THREE.Mesh(blueFlashGeometry, blueFlashMaterial);
+  blueFlashBack.position.set(0, 2.3, -0.2);
+  anchor.add(blueFlashBack);
 
   const redFlashMaterial = new THREE.MeshBasicMaterial({
     color: 0xff2448,
@@ -116,9 +121,13 @@ export function make({ THREE, anchor, hue }) {
     depthWrite: false,
     side: THREE.DoubleSide
   });
-  const redFlash = new THREE.Mesh(new THREE.RingGeometry(0.78, 1, 48), redFlashMaterial);
+  const redFlashGeometry = new THREE.RingGeometry(0.78, 1, 48);
+  const redFlash = new THREE.Mesh(redFlashGeometry, redFlashMaterial);
   redFlash.position.set(0, 2.3, 0.46);
   anchor.add(redFlash);
+  const redFlashBack = new THREE.Mesh(redFlashGeometry, redFlashMaterial);
+  redFlashBack.position.set(0, 2.3, -0.21);
+  anchor.add(redFlashBack);
 
   return {
     update(value, dt, time) {
@@ -128,8 +137,8 @@ export function make({ THREE, anchor, hue }) {
       // ▲▲▲ Blue begins at 0.3 and reaches full strength at 0.8. ▲▲▲
 
       earMaterial.opacity = 0.25 + 0.75 * value;   // asleep at 0: faint, not dark
-      glowMaterial.opacity = value >= 0.3 ? 0.2 + blueStrength * 0.55 : 0;
-      glow.scale.set(1.1 + blueStrength * 1.6, 1.4 + blueStrength * 1.6, 1);
+      glowMaterial.opacity = value >= 0.3 ? 0.35 + blueStrength * 0.65 : 0;
+      glow.scale.set(1.1 + blueStrength * 0.55, 1.4 + blueStrength * 0.55, 1);
 
       const flashing = value >= 0.8;
       const bluePulse = 0.5 + 0.5 * Math.sin(time * 14);
@@ -137,7 +146,9 @@ export function make({ THREE, anchor, hue }) {
       blueFlashMaterial.opacity = flashing ? 0.75 * bluePulse : 0;
       redFlashMaterial.opacity = flashing ? 0.75 * redPulse : 0;
       blueFlash.scale.set(1.1 + bluePulse * 0.8, 1.4 + bluePulse * 0.8, 1);
+      blueFlashBack.scale.set(1.1 + bluePulse * 0.8, 1.4 + bluePulse * 0.8, 1);
       redFlash.scale.set(1.1 + redPulse * 0.8, 1.4 + redPulse * 0.8, 1);
+      redFlashBack.scale.set(1.1 + redPulse * 0.8, 1.4 + redPulse * 0.8, 1);
 
       // Other things one number can be:
       //   box.rotation.y += value * 4 * dt;                 a spin
